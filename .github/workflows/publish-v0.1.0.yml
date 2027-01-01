@@ -10,26 +10,38 @@ permissions: {}
 
 jobs:
   publish:
-    if: github.repository == 'beskaignacy-cell/PhoneSwitcher' && github.event.before == 'be085f0a3eae65eb4cc203c8298884143dea0776'
+    if: github.repository == 'beskaignacy-cell/PhoneSwitcher' && github.event.before == '53e7c3690fe0f8cf43a71a039e0f0b6c1be16359'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
+    env:
+      RELEASE_COMMIT: be085f0a3eae65eb4cc203c8298884143dea0776
+      ASSET: PhoneSwitcher-v0.1.0-win64.zip
     steps:
-      - name: Verify the exact ZIP and attach it to the preview release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_COMMIT: be085f0a3eae65eb4cc203c8298884143dea0776
-          ASSET: PhoneSwitcher-v0.1.0-win64.zip
+      - name: Fetch the public package from its immutable source commit
         shell: bash
         run: |
           set -euo pipefail
           for name in "$ASSET" v0.1.0.md; do
-            gh api "repos/$GITHUB_REPOSITORY/contents/downloads/$name?ref=$RELEASE_COMMIT" \
-              -H 'Accept: application/vnd.github.raw+json' > "$name"
+            curl --fail --retry 3 -o "$name" "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$RELEASE_COMMIT/downloads/$name"
           done
+      - name: Verify the download before publication
+        run: |
           echo "7e9db66c7c6d9b7c5f48753870f9ec67693495ca903ff7e6124dd75af946f3c1  $ASSET" | sha256sum -c -
           unzip -tq "$ASSET"
+      - name: Publish the verified pre-release at the current revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
           gh release create v0.1.0 "$ASSET" --repo "$GITHUB_REPOSITORY" \
-            --target "$RELEASE_COMMIT" --prerelease \
-            --title "Phone Switcher for GTA V Enhanced v0.1.0" --notes-file v0.1.0.md
+            --target "$GITHUB_SHA" --prerelease \
+            --title "Phone Switcher for GTA V Enhanced v0.1.0" --notes-file v0.1.0.md 2>gh-errors || {
+              grep -Eo 'HTTP [0-9]{3}|Resource not accessible by integration|already exists|already_exists|Validation Failed|Bad credentials|Not Found|not a git repository|rate limit exceeded' gh-errors | sort -u | while read -r msg; do
+                echo "::error::Release failed ($msg)"
+              done
+              exit 1
+            }
