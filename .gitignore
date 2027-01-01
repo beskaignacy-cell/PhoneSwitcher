@@ -3,6 +3,8 @@
 /cache/
 /variants/
 /runtime/
+/private/
+/designs/
 /CodeWalker/
 /exports/
 /local.json
@@ -20,6 +22,7 @@
 *.exe
 *.obj
 *.zip
+!/downloads/PhoneSwitcher-v0.1.0-win64.zip
 *.7z
 *.log
 *.tmp

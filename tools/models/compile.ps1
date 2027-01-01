@@ -1,4 +1,4 @@
-#Requires -Version 7.3
+#Requires -Version 5.1
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)] [string] $CodeWalker,
@@ -52,7 +52,7 @@ try {
                 # DDS exporters can reformat the header. Check the full payload, including mips.
                 [Array]::Clear($actual, 0, 128)
                 [Array]::Clear($expected, 0, 128)
-                if (![Linq.Enumerable]::SequenceEqual[byte]($actual, $expected)) {
+                if ([Convert]::ToBase64String($actual) -cne [Convert]::ToBase64String($expected)) {
                     throw "Mismatched texture $id/$name/$filename."
                 }
             }

@@ -2,14 +2,11 @@
 
 import argparse
 import copy
+import math
 import shutil
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
-
-import numpy as np
-from materials import atlas, wallpaper
-from mesh import Build
 
 STYLES = {"pink15": 15, "black17": 17, "orange17pro": 175, "burgundy18pro": 185}
 
@@ -123,10 +120,15 @@ def shader(lib, mat, tex):
     return s
 
 
+def bounds(coords):
+    axes = list(zip(*coords))
+    return [min(axis) for axis in axes], [max(axis) for axis in axes]
+
+
 def newgeo(i, geometry, container, coords, colours):
     g = ET.SubElement(container, "Item")
     ET.SubElement(g, "ShaderIndex", value=str(i))
-    setbb(np.min(coords, axis=0), np.max(coords, axis=0), g)
+    setbb(*bounds(coords), g)
     vb = ET.SubElement(g, "VertexBuffer")
     ET.SubElement(vb, "Flags", value="0")
     layout = ET.SubElement(vb, "Layout", type="GTAV1")
@@ -141,7 +143,7 @@ def newgeo(i, geometry, container, coords, colours):
         for coord, row in zip(coords, geometry.v)
     ]
     ET.SubElement(vb, "Data").text = "\n" + "\n".join(buff) + "\n"
-    inds = np.array(geometry.f).flatten()
+    inds = [index for face in geometry.f for index in face]
     ET.SubElement(ET.SubElement(g, "IndexBuffer"), "Data").text = (
         "\n"
         + "\n".join(
@@ -151,13 +153,13 @@ def newgeo(i, geometry, container, coords, colours):
     )
 
 
-def make(raw, dest, art, shader_lib, name, slot, style):
+def make(raw, dest, art, shader_lib, name, slot, style, parts=None):
     root = source(raw, name)
     dst = dest / (name + ".ydr")
     dst.mkdir(exist_ok=True, parents=True)
     # Anchor low-detail versions to their full-detail counterparts.
     base = source(raw, name.removesuffix("_lod"))
-    mid = np.array([float(base.find("BoundingSphereCenter").get(key)) for key in "xyz"])
+    mid = [float(base.find("BoundingSphereCenter").get(key)) for key in "xyz"]
     mid[1] = (slot.y + 0.00293) * slot.scale
     if name == "prop_phone_ing":
         mid[1] = 0.0
@@ -187,26 +189,30 @@ def make(raw, dest, art, shader_lib, name, slot, style):
     root.find("FlagsHigh").set("value", "1")
     container = root.find("DrawableModelsHigh/Item/Geometries")
     container.clear()
-    model = Build(style, slot.detail)
-    parts = model.distant() if name.endswith("_lod") else model.make(slot.viewport)
+    if parts is None:
+        from mesh import Build
+        model = Build(style, slot.detail)
+        parts = model.distant() if name.endswith("_lod") else model.make(slot.viewport)
     points = []
     for i, (mat, geometry) in enumerate(parts.items()):
         is_screen = mat == "screen"
         shaders.append(shader(shader_lib, mat, slot.screen if is_screen else matname))
         colours = slot.colour if is_screen else "237 237 255 255"
-        coords = np.array(geometry.v)[:, :3] * slot.scale * 0.001 + mid
-        if is_screen:
-            coords[:, 1] = slot.y * slot.scale
-        if name == "prop_phone_ing" and mat in ("glass", "optics"):
-            # Michael's screen sits a fraction of a millimetre ahead of the frame.
-            coords[coords[:, 1] < -0.003, 1] -= 0.00016
+        coords = [[float(v[n]) * slot.scale * 0.001 + mid[n] for n in range(3)]
+                  for v in geometry.v]
+        for xyz in coords:
+            if is_screen:
+                xyz[1] = slot.y * slot.scale
+            elif name == "prop_phone_ing" and mat in ("glass", "optics") and xyz[1] < -0.003:
+                # Michael's screen sits a fraction of a millimetre ahead of the frame.
+                xyz[1] -= 0.00016
         points.extend(coords)
         newgeo(i, geometry, container, coords, colours)
-    lo, hi = np.min(points, axis=0), np.max(points, axis=0)
+    lo, hi = bounds(points)
     setbb(lo, hi, root)
-    root.find("BoundingSphereCenter").attrib = v3(*((lo + hi) * 0.5))
+    root.find("BoundingSphereCenter").attrib = v3(*[(a+b)*0.5 for a,b in zip(lo,hi)])
     root.find("BoundingSphereRadius").set(
-        "value", str(np.linalg.norm((hi - lo) / 2) + 1e-5)
+        "value", str(math.dist(lo, hi) * 0.5 + 1e-5)
     )
     ET.indent(root, space=" ")
     ET.ElementTree(root).write(
@@ -215,6 +221,7 @@ def make(raw, dest, art, shader_lib, name, slot, style):
 
 
 def build(raw, directory):
+    from materials import atlas, wallpaper
     shader_lib = source(raw, "prop_npc_phone").find("ShaderGroup/Shaders")
     art = directory / "art"
     for label, style in STYLES.items():

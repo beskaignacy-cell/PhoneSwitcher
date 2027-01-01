@@ -101,10 +101,14 @@ void paint() {
     } else if(menu.notice==Menu::Reset) {
         status=menu.tr("Domyślne modele wybrane. Zapisz klawiszem Enter.","Defaults selected. Press Enter to save.");
     } else if(menu.changed()) {
-        status=menu.tr("Zapisz wybór. Modele zmienią się po restarcie gry.","Save your choices. Models change on game restart.");
+        status=menu.standalone
+            ?menu.tr("Zapisz wybór. Po wyjściu użyj PhoneSwitcher.cmd.","Save your choices. After exiting, run PhoneSwitcher.cmd.")
+            :menu.tr("Zapisz wybór. Modele zmienią się po restarcie gry.","Save your choices. Models change on game restart.");
         color=0xFFCA88;
     } else if(menu.pending()) {
-        status=menu.tr("Zapisano. Uruchom GTA V ponownie, aby zmienić telefony.","Saved. Restart GTA V to apply your phones.");
+        status=menu.standalone
+            ?menu.tr("Zapisano. Zamknij grę i wybierz 1 w PhoneSwitcher.cmd.","Saved. Exit GTA V and choose 1 in PhoneSwitcher.cmd.")
+            :menu.tr("Zapisano. Uruchom GTA V ponownie, aby zmienić telefony.","Saved. Restart GTA V to apply your phones.");
     } else {
         status=menu.tr("Te telefony są już aktywne.","These phones are active.");
     }

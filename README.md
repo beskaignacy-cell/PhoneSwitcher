@@ -1,10 +1,23 @@
 # Phone Switcher for GTA V
 
-Choose a phone for each GTA V Enhanced protagonist and a shared style for background characters. The Story Mode menu previews the model while you browse. Save once, then restart GTA V to load the new props.
+Choose a phone for each GTA V Enhanced protagonist and a shared style for background characters. The Story Mode menu previews the model while you browse.
 
 **Development preview · Windows x64 · Enhanced Story Mode**
 
-This source preview has passed offline menu and archive tests. In-game testing is still pending. Building it requires the tools and local game files listed below.
+**[Download Phone Switcher v0.1.0 for Windows x64](https://github.com/beskaignacy-cell/PhoneSwitcher/releases/download/v0.1.0/PhoneSwitcher-v0.1.0-win64.zip)** · [Release notes](https://github.com/beskaignacy-cell/PhoneSwitcher/releases/tag/v0.1.0) · [Installation / Instalacja](INSTALL.txt) · [Mirror](https://github.com/beskaignacy-cell/PhoneSwitcher/raw/refs/heads/main/downloads/PhoneSwitcher-v0.1.0-win64.zip)
+
+Download **PhoneSwitcher-v0.1.0-win64.zip** under Assets. This package includes the compiled menu and a setup tool. Offline menu, installation and restore tests passed. In-game testing is pending.
+
+### Windows ZIP
+
+You need a working Enhanced Story Mode profile with ASI support, Script Hook V, a mods-folder loader and an editable OPEN `mods/x64c.rpf` with the original phones and an OPEN `lev_des.rpf`. Setup uses Python 3.11+, PowerShell and your own Enhanced-compatible CodeWalker.
+
+1. Exit GTA V. Extract the whole ZIP outside the game. Keep this folder and its backup.
+2. Run `PhoneSwitcher.cmd`, select **1**, then enter the folder containing `mods` and your CodeWalker directory.
+3. Open Story Mode, press **F7**, choose phones and save with **Enter**.
+4. **Exit GTA V and run option 1 again after every change**, then start Story Mode. Option **2** restores the previous files.
+
+If a launcher already manages Phone Switcher, keep that integration and skip standalone setup. Use a separate, unmodified game profile for GTA Online.
 
 | Michael | Franklin | Trevor | Other characters |
 |:---:|:---:|:---:|:---:|
@@ -29,13 +42,13 @@ These are the defaults. Every row can use any phone, including the same phone as
 | R | Preview the defaults. Press Enter to save them |
 | Esc / Backspace | Discard unsaved edits and close |
 
-With the game closed, edit `runtime/settings.ini` in your private profile. Choose an unused key from A–Z except R, or F1–F12. Set `Language=EN` or `Language=PL`. The shipped example uses Polish.
+With the game closed, edit `PhoneSwitcher/settings.ini` in the standalone profile or `runtime/settings.ini` in the launcher-managed profile. Choose an unused key from A–Z except R, or F1–F12. Set `Language=EN` or `Language=PL`. The default is Polish.
 
-The menu changes the appearance of phone props. It leaves the calling interface, mission scripts and game saves alone. Saving writes a small file. On the next launch the profile adapter prepares and checks a private archive before the game opens it. An unchanged selection reuses the previous build.
+The menu changes the appearance of phone props. It leaves the calling interface, mission scripts and game saves alone. Saving writes a small file. Launcher integrations can apply that file automatically at the next launch. The ZIP uses the manual apply step above.
 
 ## Build a development profile
 
-This is a source project for a Story Mode profile manager. A public installer is still to come. Use a separate, unmodified game profile for GTA Online.
+The following steps are for developers building a launcher integration from source. To reproduce the standalone ZIP instead, finish step 2, install the Python packages in `tools/models/requirements.txt` and run `python tools/package.py --asi build/PhoneSwitcher.asi --output PhoneSwitcher-v0.1.0-win64.zip`. Packaging reads only the compiled plugin, authored assets and source files.
 
 1. Supply Zig 0.14.1, the Script Hook V SDK, Python 3.11, PowerShell 7.3 or newer and an Enhanced-compatible CodeWalker installation. The target profile needs a compatible ASI loader, Script Hook V and a working mods-folder loader.
 2. Run `./build.ps1 -Sdk $sdk -Zig $zig` from PowerShell. Use the root of your SDK and the path to Zig. The build tests the menu with simulated inputs and creates `build/PhoneSwitcher.asi`.

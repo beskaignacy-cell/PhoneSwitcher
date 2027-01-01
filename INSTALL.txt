@@ -1,0 +1,55 @@
+PHONE SWITCHER 0.1.0   |   Windows x64   |   GTA V Enhanced Story Mode
+Test release. Offline tests only. In-game verification is pending.
+
+WHAT YOU NEED
+  • A separate writable Story Mode installation or mod profile that loads
+    ASI plugins and the mods folder, with compatible Script Hook V.
+  • Your own editable OPEN mods\x64c.rpf with the original 13 phone props.
+    Its nested lev_des.rpf must also be OPEN. A stock game archive alone
+    will not work. Never replace the original x64c.rpf in the game root.
+  • Python 3.11 or newer with the Windows Python launcher, PowerShell and your own
+    trusted Enhanced-compatible CodeWalker directory (tested with dev48).
+    CodeWalker.Core.dll, both SharpDX libraries and ShadersGen9Conversion.xml
+    must be available. PowerShell must permit local scripts from a trusted
+    source. The tool does not install dependencies or change system policies.
+  • Free disk space for a backup and a working copy of the mod archive.
+
+FIRST INSTALL
+  1. Close GTA V. Extract the entire ZIP to a writable folder outside the
+     game, e.g. Documents\PhoneSwitcher. Keep it until you uninstall.
+  2. Open PhoneSwitcher.cmd. Select 1. Provide the parent of mods and your
+     CodeWalker folder. Allow the local models to finish building.
+  3. Start your modded Story Mode profile normally. Use F7 to open the menu.
+     This is a standalone setup. If your launcher already manages Phone
+     Switcher, keep that setup and do not install this copy over it.
+
+CONTROL AND APPLY
+  Up/Down chooses a character. Left/Right changes the preview. Enter saves
+  all choices. R previews defaults. Esc or Backspace cancels unsaved edits.
+  After saving, exit GTA V and run PhoneSwitcher.cmd again. Select 1 to
+  apply the saved choices, then restart Story Mode. The selection in the
+  menu alone does not rewrite a live game archive.
+  Change Language=PL to Language=EN or Key=F7 to another unused key in
+  your profile's PhoneSwitcher\settings.ini while the game is closed.
+
+RESTORE
+  Close GTA V. Open the same PhoneSwitcher.cmd and select 2. This restores
+  the previous mod archive and moves the plugin and settings out of use.
+  Keep the private folder intact until restoration succeeds. Use a clean,
+  separate unmodified installation for GTA Online.
+
+PO POLSKU
+  Wersja testowa do GTA V Enhanced na Windows, tylko do trybu fabularnego.
+  Wymaga działającego profilu z obsługą ASI, Script Hook V i folderu mods,
+  edytowalnej kopii mods\x64c.rpf z oryginalnymi telefonami (oba archiwa
+  OPEN), CodeWalkera dla Enhanced, PowerShell i Pythona 3.11 z programem py.
+  Wypakuj ZIP poza grą. Zamknij GTA V, uruchom PhoneSwitcher.cmd i wybierz 1.
+  Wskaż katalog zawierający folder mods, a potem katalog CodeWalkera.
+  W grze naciśnij F7. Strzałkami wybierz postać i telefon. Zapisz klawiszem
+  Enter. Po każdej zmianie zamknij grę, włącz PhoneSwitcher.cmd, wybierz 1
+  i uruchom grę ponownie. Opcja 2 przywraca poprzednie pliki.
+  Zachowaj wypakowany katalog z kopią zapasową. Jeśli masz już zintegrowany
+  Phone Switcher, nie nakładaj na niego tej instalacji.
+
+Source and updates
+https://github.com/beskaignacy-cell/PhoneSwitcher

@@ -29,6 +29,7 @@ static void press(int key) {
 int main(int argc,char** argv) {
     assert(argc==2 && menu.init(argv[1]) && menu.count==4);
     assert(menu.pl && menu.key==VK_F7 && !menu.changed() && !menu.pending());
+    assert(!menu.standalone);
     assert(!strcmp(menu.models[0].color,"Różowy") && !strcmp(menu.models[2].color,"Pomarańczowy"));
     for(int r=0;r<4;r++)assert(!strcmp(menu.models[menu.edited[r]].id,initial[r]));
     assert(Menu::binding("I")=='I' && Menu::binding("F11")==VK_F11);
@@ -58,7 +59,13 @@ int main(int argc,char** argv) {
     for(int r=0;r<4;r++) {press(VK_RIGHT);press(VK_DOWN);}
     press(VK_RETURN);assert(menu.pending()&&!menu.changed()&&menu.notice==Menu::Saved);
     Menu other{};
+    char marker[MAX_PATH];
+    snprintf(marker,sizeof(marker),"%s\\installation.id",argv[1]);
+    HANDLE file=CreateFileA(marker,GENERIC_WRITE,0,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,nullptr);
+    assert(file!=INVALID_HANDLE_VALUE);
+    CloseHandle(file);
     assert(other.init(argv[1]) && other.pending());
+    assert(other.standalone && DeleteFileA(marker));
     for(int r=0;r<4;r++)assert(other.saved[r]==(other.defaultFor(r)+1)%4);
     press('R');assert(menu.changed());press(VK_RETURN);assert(!menu.changed()&&!menu.pending());
     assert(other.init(argv[1])&&!other.pending());

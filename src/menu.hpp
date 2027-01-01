@@ -15,7 +15,7 @@ struct Menu {
     Model models[MAX_MODELS]{};
     char directory[MAX_PATH]{}, keyLabel[8]{};
     int count=0, row=0, key=VK_F7;
-    bool pl=false, open=false;
+    bool pl=false, open=false, standalone=false;
     int edited[ROWS]{}, saved[ROWS]{}, applied[ROWS]{};
     enum Notice { Normal, Saved, Error, Reset } notice=Normal;
     const char* tr(const char* polish,const char* english) const {return pl?polish:english;}
@@ -57,6 +57,9 @@ struct Menu {
         open=false; row=0; notice=Normal;
         if(strlen(folder)>MAX_PATH-72) return false;
         strcpy(directory,folder);
+        char marker[MAX_PATH];
+        snprintf(marker,sizeof(marker),"%s\\installation.id",directory);
+        standalone=GetFileAttributesA(marker)!=INVALID_FILE_ATTRIBUTES;
         char s[64];
         read("settings.ini","Menu","Key","F7",s,sizeof(s));
         CharUpperBuffA(s,(DWORD)strlen(s));
